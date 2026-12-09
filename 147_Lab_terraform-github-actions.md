@@ -48,7 +48,7 @@ The VM runs Amazon Linux 2023 and Apache, and serves a web page with your name o
 
 ## Step 1: Fork the repository
 
-1. Open the lab repository that your instructor shared. <!-- modify -->
+1. Open the lab repository: https://github.com/omar-dengo/terraform-with-github-actions
 2. Click **Fork** (top right) → **Create fork**. You now have your own copy at `https://github.com/<your-user>/terraform-with-github-actions`.
 3. In **your fork**, open the **Actions** tab. GitHub disables workflows on forks by default. Click **"I understand my workflows, go ahead and enable them"**.
 
