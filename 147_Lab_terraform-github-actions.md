@@ -48,7 +48,7 @@ The VM runs Amazon Linux 2023 and Apache, and serves a web page with your name o
 
 ## Step 1: Fork the repository
 
-1. Open the lab repository that your instructor shared.
+1. Open the lab repository that your instructor shared. <!-- modify -->
 2. Click **Fork** (top right) → **Create fork**. You now have your own copy at `https://github.com/<your-user>/terraform-with-github-actions`.
 3. In **your fork**, open the **Actions** tab. GitHub disables workflows on forks by default. Click **"I understand my workflows, go ahead and enable them"**.
 
@@ -58,16 +58,16 @@ The VM runs Amazon Linux 2023 and Apache, and serves a web page with your name o
 
 Look around the files before changing anything:
 
-| File | What it does |
-|---|---|
-| `terraform/versions.tf` | Terraform and AWS provider versions, plus the **S3 backend** where state is stored |
-| `terraform/variables.tf` | Input variables: `student_name`, `page_message`, `instance_type`, `aws_region` |
-| `terraform/main.tf` | Finds the default VPC and the latest Amazon Linux AMI, then creates a security group and an EC2 instance |
-| `terraform/user_data.sh.tftpl` | Script the VM runs on first boot: installs Apache and writes the web page |
-| `terraform/outputs.tf` | Values printed after apply: instance ID, public IP and website URL |
-| `terraform/terraform.tfvars` | **The values you will edit** |
-| `.github/workflows/terraform.yml` | Pipeline that runs **plan + apply** on every push to `main` |
-| `.github/workflows/terraform-destroy.yml` | Pipeline you start by hand to **destroy** everything |
+| File                                      | What it does                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `terraform/versions.tf`                   | Terraform and AWS provider versions, plus the **S3 backend** where state is stored                       |
+| `terraform/variables.tf`                  | Input variables: `student_name`, `page_message`, `instance_type`, `aws_region`                           |
+| `terraform/main.tf`                       | Finds the default VPC and the latest Amazon Linux AMI, then creates a security group and an EC2 instance |
+| `terraform/user_data.sh.tftpl`            | Script the VM runs on first boot: installs Apache and writes the web page                                |
+| `terraform/outputs.tf`                    | Values printed after apply: instance ID, public IP and website URL                                       |
+| `terraform/terraform.tfvars`              | **The values you will edit**                                                                             |
+| `.github/workflows/terraform.yml`         | Pipeline that runs **plan + apply** on every push to `main`                                              |
+| `.github/workflows/terraform-destroy.yml` | Pipeline you start by hand to **destroy** everything                                                     |
 
 **Question:** Open `.github/workflows/terraform.yml`. Which event starts the workflow? Which folders must change for it to run?
 
@@ -126,11 +126,11 @@ GitHub needs AWS credentials to create resources. Create a dedicated user for th
 
 In **your fork**: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Create these three secrets:
 
-| Name | Value |
-|---|---|
-| `AWS_ACCESS_KEY_ID` | The access key ID from Step 4 |
-| `AWS_SECRET_ACCESS_KEY` | The secret access key from Step 4 |
-| `TF_STATE_BUCKET` | The bucket name from Step 3 (only the name, no `s3://`) |
+| Name                    | Value                                                   |
+| ----------------------- | ------------------------------------------------------- |
+| `AWS_ACCESS_KEY_ID`     | The access key ID from Step 4                           |
+| `AWS_SECRET_ACCESS_KEY` | The secret access key from Step 4                       |
+| `TF_STATE_BUCKET`       | The bucket name from Step 3 (only the name, no `s3://`) |
 
 Secrets are encrypted. After you save one, nobody can read it again, not even you, and GitHub hides its value in workflow logs (`***`).
 
@@ -168,17 +168,17 @@ This push is the trigger. You do not run any Terraform command yourself.
 1. Open the **Actions** tab. A run named **Terraform Apply** has started.
 2. Click it, then click the **Plan and apply** job, and open each step to read its log:
 
-| Step | What happens |
-|---|---|
-| Check lab setup | Confirms that the secrets exist and that you changed `student_name` |
-| Configure AWS credentials | Loads the secrets as AWS credentials on the runner |
-| Set up Terraform | Installs Terraform on the temporary runner |
-| Terraform format check | `terraform fmt -check`: fails if code is not formatted correctly |
-| Terraform init | Downloads the AWS provider and connects to the **S3 backend** |
-| Terraform validate | Checks the syntax and the configuration |
-| Terraform plan | Shows what will be created, changed or destroyed |
-| Terraform apply | Makes the changes in AWS |
-| Show outputs | Prints the public IP and the website URL |
+| Step                      | What happens                                                        |
+| ------------------------- | ------------------------------------------------------------------- |
+| Check lab setup           | Confirms that the secrets exist and that you changed `student_name` |
+| Configure AWS credentials | Loads the secrets as AWS credentials on the runner                  |
+| Set up Terraform          | Installs Terraform on the temporary runner                          |
+| Terraform format check    | `terraform fmt -check`: fails if code is not formatted correctly    |
+| Terraform init            | Downloads the AWS provider and connects to the **S3 backend**       |
+| Terraform validate        | Checks the syntax and the configuration                             |
+| Terraform plan            | Shows what will be created, changed or destroyed                    |
+| Terraform apply           | Makes the changes in AWS                                            |
+| Show outputs              | Prints the public IP and the website URL                            |
 
 3. In the **plan** log, find the line `Plan: 2 to add, 0 to change, 0 to destroy.` Which 2 resources are they?
 4. When the run is green ✅, scroll to the **summary** at the bottom of the run page to find your **Website** URL.
@@ -187,6 +187,9 @@ This push is the trigger. You do not run any Terraform command yourself.
 
 1. Open the **Website** URL (`http://<public-ip>`). Wait 1-2 minutes if it does not load yet, because the VM is still installing Apache. You should see your name.
    > Use `http://`, not `https://`. The VM only serves HTTP.
+
+- **SEND SS SHOWING THE PAGE**
+
 2. **EC2 console** → **Instances**: find `<your-name>-lab147-web`. Open its **Tags** tab. The tags `ManagedBy`, `Project` and `Student` were added automatically by `default_tags` in `versions.tf`.
 3. **S3 console** → your bucket → `lab147/terraform.tfstate`. This is the state file the pipeline wrote. Download it and open it: it is JSON describing your resources.
 
@@ -204,6 +207,8 @@ This is the main idea of the lab: **the repository is the source of truth**. To 
        Environment = "lab"
      }
    ```
+
+   > ⚠️ Notice the extra spaces after `Name`: Terraform's style aligns all the `=` signs in a block. If they are not aligned (or you used tabs), the **Terraform format check** step fails. The log shows a diff of what it expected. Fix the spacing, or run `terraform fmt -recursive` locally, and commit again.
 
 2. Commit to `main`. In the new run, the plan says `~ update in-place` and `0 to add, 1 to change, 0 to destroy`.
 3. Refresh the instance's **Tags** tab in the EC2 console: the new tag is there, and the **instance ID did not change**.
@@ -241,20 +246,20 @@ This is the main idea of the lab: **the repository is the source of truth**. To 
 
 ## Troubleshooting
 
-| Error | Cause / fix |
-|---|---|
-| Actions tab shows no workflows or no runs | Workflows are disabled on forks: enable them (Step 1.3). Also, only changes in `terraform/` or the workflow file start a run. Use **Run workflow** to start one by hand. |
-| `Repository secret ... is not set` | The secret is missing or misspelled. Names must match exactly (Step 5). |
-| `Edit terraform/terraform.tfvars and set student_name` | You did not change `change-me` (Step 6). |
-| `student_name must be 3-20 characters...` | Use only lowercase letters, numbers and hyphens. |
-| `InvalidClientTokenId` / `SignatureDoesNotMatch` | The access keys are wrong. Create a new key and update both secrets. Check for extra spaces. |
-| `AccessDenied` on S3 / `Error refreshing state` | The bucket name in `TF_STATE_BUCKET` does not match the inline policy, or the policy is missing (Step 4.4). |
-| `NoSuchBucket` or wrong region | The bucket is in a different region. Set the repository variable `AWS_REGION` (Step 3 note). |
-| `Terraform format check` fails | Run `terraform fmt -recursive` locally, or fix the spacing/indentation by hand. |
-| `UnauthorizedOperation` on EC2 | The `AmazonEC2FullAccess` policy is not attached to the IAM user. |
-| `InvalidParameterCombination ... not eligible for Free Tier` / instance type not supported | Set `instance_type = "t2.micro"` in `terraform.tfvars`. |
-| Website does not load | Wait 2 minutes, and use `http://`, not `https://`. |
-| `Error acquiring the state lock` | Another run is using the state. Wait for it to finish. |
+| Error                                                                                      | Cause / fix                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Actions tab shows no workflows or no runs                                                  | Workflows are disabled on forks: enable them (Step 1.3). Also, only changes in `terraform/` or the workflow file start a run. Use **Run workflow** to start one by hand. |
+| `Repository secret ... is not set`                                                         | The secret is missing or misspelled. Names must match exactly (Step 5).                                                                                                  |
+| `Edit terraform/terraform.tfvars and set student_name`                                     | You did not change `change-me` (Step 6).                                                                                                                                 |
+| `student_name must be 3-20 characters...`                                                  | Use only lowercase letters, numbers and hyphens.                                                                                                                         |
+| `InvalidClientTokenId` / `SignatureDoesNotMatch`                                           | The access keys are wrong. Create a new key and update both secrets. Check for extra spaces.                                                                             |
+| `AccessDenied` on S3 / `Error refreshing state`                                            | The bucket name in `TF_STATE_BUCKET` does not match the inline policy, or the policy is missing (Step 4.4).                                                              |
+| `NoSuchBucket` or wrong region                                                             | The bucket is in a different region. Set the repository variable `AWS_REGION` (Step 3 note).                                                                             |
+| `Terraform format check` fails                                                             | Run `terraform fmt -recursive` locally, or fix the spacing/indentation by hand.                                                                                          |
+| `UnauthorizedOperation` on EC2                                                             | The `AmazonEC2FullAccess` policy is not attached to the IAM user.                                                                                                        |
+| `InvalidParameterCombination ... not eligible for Free Tier` / instance type not supported | Set `instance_type = "t2.micro"` in `terraform.tfvars`.                                                                                                                  |
+| Website does not load                                                                      | Wait 2 minutes, and use `http://`, not `https://`.                                                                                                                       |
+| `Error acquiring the state lock`                                                           | Another run is using the state. Wait for it to finish.                                                                                                                   |
 
 ## Review questions
 

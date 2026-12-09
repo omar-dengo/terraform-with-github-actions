@@ -68,7 +68,7 @@ jobs:
           terraform_wrapper: false
 
       - name: Terraform format check
-        run: terraform fmt -check -recursive
+        run: terraform fmt -check -recursive -diff
 
       - name: Terraform init
         run: |
